@@ -1,0 +1,5 @@
+gifs_output/
+datasets/
+
+# pycache files
+__pycache__/
