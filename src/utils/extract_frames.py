@@ -12,7 +12,8 @@ import pickle
 BASE_DIR = '/path/to/RobotPose/processed_data'
 
 # --- TARGET VIEWS ---
-TARGET_VIEWS = ['ego1L', 'ego2L']
+# TARGET_VIEWS = ['exoL', 'ego1L', 'ego2L']
+TARGET_VIEWS = ['exoL']
 
 # The H5 file that ALREADY contains the pre-rendered frames
 FRAME_H5_SUFFIX = '_frames.h5' 
@@ -85,8 +86,6 @@ def main_frame_extraction():
         print("No combinations of robots and target views found.")
         return
 
-    # Assume sensor resolution (adjust if needed)
-    H, W = 360, 640 
     
     # Initialize the overall progress bar
     with tqdm(total=total_units, desc="Overall Data Preparation") as pbar_total:
@@ -97,7 +96,15 @@ def main_frame_extraction():
             
             # 2. Iterate over the specified target views
             for view_name in TARGET_VIEWS:
+
+                if 'ego' in view_name.lower():
+                    H, W = 480, 640
+                elif 'exo' in view_name.lower():
+                    H, W = 720, 1280
+                else:
+                    raise ValueError(f"Unknown view name: {view_name}")
                 
+
                 view_dir = os.path.join(robot_dir, view_name)
                 frame_h5_path = os.path.join(view_dir, f'{view_name}{FRAME_H5_SUFFIX}')
                 frames_output_dir = os.path.join(view_dir, 'frames')
